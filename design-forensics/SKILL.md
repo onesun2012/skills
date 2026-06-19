@@ -11,6 +11,34 @@ Use evidence-first debugging for "mystery" failures. Do not guess the root cause
 
 This skill is for ambiguous failures where normal reproduction and stack-trace debugging are not enough.
 
+## When Not To Use
+
+- Do not use the full workflow for a small local failure with a clear stack trace and stable reproduction.
+- Do not delay an obvious rollback, mitigation, or security containment step while building a probe plan.
+- Do not add production instrumentation when existing logs, tests, traces, or database state already prove the root cause.
+- Do not use this as a general debugging checklist for every bug. Use it when guessing would create material risk.
+
+## Required Output
+
+Before proposing a fix, produce this structure:
+
+```text
+Facts:
+Evidence:
+Inferences:
+Guesses:
+Invariants:
+Hypotheses:
+Evidence Matrix:
+Probe Plan:
+Safety Constraints:
+Decision Rules:
+Fix Gate:
+Cleanup and Verification:
+```
+
+If a section has no content yet, write `Unknown` and name the probe or source needed to fill it. Do not merge guesses into evidence.
+
 ## Workflow
 
 1. Freeze the current facts.
@@ -63,6 +91,15 @@ This skill is for ambiguous failures where normal reproduction and stack-trace d
    - Verify tests, migrations, monitors, and cleanup.
    - Name any residual risk or remaining unknown.
 
+## Production Safety
+
+- Default to read-only evidence first: existing logs, traces, metrics, database queries, and reproducible tests.
+- Keep new probes minimal, reversible, and easy to remove.
+- Do not transmit logs or user data to external services unless the user explicitly requests that destination.
+- Redact or hash sensitive fields before storage. Prefer stable fingerprints over raw values.
+- Attach TTL or cleanup instructions to temporary logs, flags, dashboards, and diagnostic tables.
+- Treat production changes as gated: state the rollback path, expected overhead, and blast radius before deployment.
+
 ## Quick Reference
 
 | Situation | Use this move |
@@ -104,6 +141,8 @@ Decision:
 | Treating "cannot reproduce" as "cannot test" | Test invariants, interleavings, and boundary contracts |
 | Stopping after the acute fix | Audit historical pollution and add constraints or monitors |
 | Adding broad refactors during the investigation | Keep investigation probes and proven fixes small |
+| Calling a guess an inference | Name the evidence that supports it, or keep it in Guesses |
+| Keeping temporary probes forever | Remove them or convert them into intentional monitors with ownership |
 
 ## Completion Criteria
 
