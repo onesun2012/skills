@@ -1,0 +1,5 @@
+interface:
+  display_name: "Design Forensics"
+  short_description: "Evidence-first debugging for unresolved production issues."
+  default_prompt: "Use $design-forensics to turn an unresolved intermittent bug into an evidence collection plan before proposing fixes."
+
